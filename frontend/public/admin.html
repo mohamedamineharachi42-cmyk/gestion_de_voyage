@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — SRT Tozeur</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#C8102E;--red2:#9e0d22;--dark:#1a1a2e;--dark2:#16213e;
+  --bg:#f4f6fb;--white:#fff;--gray:#6b7280;--lgray:#e5e7eb;
+  --ok:#16a34a;--warn:#d97706;--err:#dc2626;
+  --sh:0 2px 12px rgba(0,0,0,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:#1f2937;min-height:100vh;}
+
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--dark),var(--dark2));}
+.login-card{background:white;border-radius:20px;padding:2.5rem;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3);border-top:4px solid var(--red);}
+.login-logo{text-align:center;margin-bottom:2rem;}
+.login-logo .bus-ico{width:56px;height:56px;background:var(--red);border-radius:14px;margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.login-logo h1{font-size:1.1rem;font-weight:700;color:var(--dark);}
+.login-logo p{font-size:.78rem;color:var(--gray);margin-top:.2rem;}
+.lf{margin-bottom:1rem;}
+.lf label{display:block;font-size:.82rem;font-weight:600;color:#374151;margin-bottom:.38rem;}
+.lf input{width:100%;padding:.72rem 1rem;border:1.5px solid var(--lgray);border-radius:9px;font-family:'Inter';font-size:.92rem;transition:border .2s;}
+.lf input:focus{outline:none;border-color:var(--red);}
+.login-btn{width:100%;padding:.82rem;border:none;border-radius:10px;background:var(--red);color:white;font-family:'Inter';font-weight:700;font-size:.95rem;cursor:pointer;transition:all .2s;margin-top:.5rem;}
+.login-btn:hover{background:var(--red2);}
+.login-err{background:#fee2e2;color:#991b1b;padding:.6rem .9rem;border-radius:8px;font-size:.82rem;margin-bottom:.9rem;display:none;text-align:center;}
+.login-hint{margin-top:.9rem;background:#f8faff;border-radius:8px;padding:.65rem;font-size:.75rem;color:var(--gray);text-align:center;line-height:1.7;}
+
+/* APP */
+#app{display:none;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;right:0;bottom:0;width:230px;background:var(--dark);color:white;z-index:100;overflow-y:auto;display:flex;flex-direction:column;}
+.sb-brand{padding:1.3rem 1.1rem 1rem;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-ico{width:38px;height:38px;background:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:.5rem;}
+.sb-brand h2{font-size:.82rem;font-weight:700;line-height:1.3;}
+.sb-brand p{font-size:.65rem;opacity:.5;margin-top:.15rem;}
+.sb-nav{padding:.6rem 0;flex:1;}
+.sb-sec-title{font-size:.6rem;color:rgba(255,255,255,.35);font-weight:600;letter-spacing:.8px;text-transform:uppercase;padding:.4rem 1.1rem .2rem;}
+.sb-link{display:flex;align-items:center;gap:.65rem;padding:.6rem 1.1rem;font-size:.85rem;font-weight:500;color:rgba(255,255,255,.7);cursor:pointer;border:none;background:none;width:100%;text-align:right;transition:all .18s;border-right:3px solid transparent;}
+.sb-link:hover{background:rgba(255,255,255,.07);color:white;}
+.sb-link.active{background:rgba(200,16,46,.2);color:white;border-right-color:var(--red);}
+.sb-link .ic{font-size:1rem;width:18px;text-align:center;}
+.sb-bottom{padding:.8rem 1.1rem;border-top:1px solid rgba(255,255,255,.08);}
+.sb-user{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;background:rgba(255,255,255,.06);border-radius:9px;margin-bottom:.6rem;}
+.sb-av{width:32px;height:32px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.sb-user-name{font-size:.78rem;font-weight:600;color:white;}
+.sb-user-role{font-size:.65rem;opacity:.5;}
+.sb-logout{width:100%;padding:.55rem;border:1.5px solid rgba(255,255,255,.18);background:none;color:rgba(255,255,255,.65);border-radius:7px;font-family:'Inter';font-size:.8rem;font-weight:500;cursor:pointer;transition:all .18s;}
+.sb-logout:hover{background:rgba(255,255,255,.08);color:white;}
+
+/* MAIN */
+.main{margin-right:230px;min-height:100vh;display:flex;flex-direction:column;}
+.topbar{background:white;border-bottom:1px solid var(--lgray);padding:.75rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 1px 6px rgba(0,0,0,.06);}
+.topbar-title{font-size:1rem;font-weight:700;color:var(--dark);}
+.topbar-right{display:flex;align-items:center;gap:.8rem;font-size:.78rem;color:var(--gray);}
+.status-dot{display:flex;align-items:center;gap:.4rem;background:#dcfce7;color:#166534;padding:.28rem .75rem;border-radius:20px;font-weight:600;}
+.status-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:#16a34a;}
+
+/* PAGES */
+.page{display:none;padding:1.8rem 2rem;flex:1;}
+.page.active{display:block;animation:fi .2s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:1rem;margin-bottom:1.8rem;}
+.stat-card{background:white;border-radius:14px;padding:1.2rem 1.4rem;box-shadow:var(--sh);display:flex;align-items:center;gap:1rem;border-left:4px solid;}
+.stat-card.bl{border-color:#3b82f6;}.stat-card.gn{border-color:var(--ok);}.stat-card.am{border-color:var(--warn);}.stat-card.rd{border-color:var(--red);}
+.stat-ico{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.si-bl{background:#dbeafe;}.si-gn{background:#dcfce7;}.si-am{background:#fef3c7;}.si-rd{background:#fee2e2;}
+.stat-num{font-size:1.65rem;font-weight:900;line-height:1;}
+.stat-lbl{font-size:.75rem;color:var(--gray);margin-top:.18rem;}
+
+/* CARD */
+.card{background:white;border-radius:14px;box-shadow:var(--sh);overflow:hidden;margin-bottom:1.5rem;}
+.card-head{padding:.85rem 1.4rem;border-bottom:1px solid var(--lgray);display:flex;align-items:center;justify-content:space-between;}
+.card-head h3{font-size:.9rem;font-weight:700;color:var(--dark);}
+.card-body{padding:1.4rem;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{background:#f9fafb;padding:.65rem 1rem;text-align:left;font-size:.75rem;font-weight:600;color:var(--gray);border-bottom:1px solid var(--lgray);white-space:nowrap;}
+td{padding:.7rem 1rem;font-size:.82rem;border-bottom:1px solid #f3f4f6;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafbff;}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .7rem;border-radius:20px;font-size:.72rem;font-weight:600;}
+.b-ok{background:#dcfce7;color:#166534;}.b-warn{background:#fef3c7;color:#92400e;}.b-err{background:#fee2e2;color:#991b1b;}.b-info{background:#dbeafe;color:#1e40af;}.b-gray{background:#f3f4f6;color:#374151;}
+
+/* BUTTONS */
+.btn{padding:.45rem 1rem;border-radius:8px;border:none;cursor:pointer;font-family:'Inter';font-weight:600;font-size:.8rem;transition:all .18s;display:inline-flex;align-items:center;gap:.35rem;}
+.btn-red{background:var(--red);color:white;}.btn-red:hover{background:var(--red2);}
+.btn-dark{background:var(--dark);color:white;}.btn-dark:hover{opacity:.88;}
+.btn-ok{background:var(--ok);color:white;}
+.btn-warn{background:var(--warn);color:white;}
+.btn-err{background:var(--err);color:white;}
+.btn-ol{background:none;border:1.5px solid var(--lgray);color:#374151;}.btn-ol:hover{border-color:#9ca3af;}
+.btn-sm{padding:.3rem .7rem;font-size:.75rem;}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.9rem;}
+.fg{display:flex;flex-direction:column;gap:.32rem;}
+.fg label{font-size:.78rem;font-weight:600;color:#374151;}
+.fg input,.fg select{padding:.58rem .85rem;border:1.5px solid var(--lgray);border-radius:8px;font-family:'Inter';font-size:.85rem;background:white;transition:border .18s;}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--dark);}
+.form-actions{display:flex;gap:.6rem;margin-top:1rem;}
+
+/* PROGRESS BAR */
+.pbar{height:5px;background:var(--lgray);border-radius:3px;overflow:hidden;margin-top:4px;}
+.pfill{height:100%;border-radius:3px;}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:300;backdrop-filter:blur(3px);padding:1rem;}
+.overlay.open{display:flex;}
+.modal{background:white;border-radius:18px;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.25);}
+.modal-head{padding:1.1rem 1.5rem;border-bottom:1px solid var(--lgray);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:white;z-index:1;border-radius:18px 18px 0 0;}
+.modal-head h3{font-size:.95rem;font-weight:700;color:var(--dark);}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--gray);padding:.2rem;}
+.modal-body{padding:1.5rem;}
+
+/* TICKET */
+.ticket-print{border:2px solid var(--dark);border-radius:14px;overflow:hidden;max-width:460px;margin:0 auto;}
+.tp-head{background:var(--dark);color:white;padding:.9rem 1.2rem;display:flex;justify-content:space-between;align-items:center;}
+.tp-co{font-size:.85rem;font-weight:700;}.tp-no{font-size:1.2rem;font-weight:900;color:#fbbf24;}
+.tp-body{padding:1rem 1.2rem;}
+.tp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;}
+.tpl{font-size:.7rem;color:var(--gray);margin-bottom:.1rem;}.tpv{font-size:.82rem;font-weight:600;}
+.tp-div{border:none;border-top:2px dashed var(--lgray);margin:.6rem 0;}
+.tp-seat{text-align:center;font-size:2.5rem;font-weight:900;color:var(--red);line-height:1;margin:.3rem 0;}
+.tp-sl{text-align:center;font-size:.72rem;color:var(--gray);}
+.tp-foot{background:#f9fafb;padding:.65rem 1.2rem;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--lgray);}
+.tp-price{font-size:1.2rem;font-weight:900;color:var(--ok);}
+
+/* CHARTS */
+.chart-bars{display:flex;flex-direction:column;gap:.6rem;}
+.cbar-item{display:flex;align-items:center;gap:.7rem;font-size:.8rem;}
+.cbar-lbl{min-width:120px;color:#374151;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;}
+.cbar-wrap{flex:1;height:8px;background:var(--lgray);border-radius:4px;overflow:hidden;}
+.cbar-fill{height:100%;border-radius:4px;}
+.cbar-num{min-width:30px;text-align:left;color:var(--gray);font-weight:600;}
+
+/* ALERT BOX */
+.alert-box{border-radius:10px;padding:.8rem 1rem;font-size:.82rem;margin-bottom:1rem;display:flex;align-items:flex-start;gap:.5rem;}
+.alert-warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a;}
+.alert-ok{background:#dcfce7;color:#166534;border:1px solid #bbf7d0;}
+.alert-err{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;}
+.alert-info{background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe;}
+
+/* LOADING */
+.loading{display:flex;align-items:center;gap:.7rem;padding:2rem;color:var(--gray);font-size:.88rem;}
+.spin{width:20px;height:20px;border:2.5px solid var(--lgray);border-top-color:var(--red);border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.empty{text-align:center;padding:3rem 1rem;color:var(--gray);}
+.empty .ei{font-size:2.5rem;margin-bottom:.7rem;}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:.65rem 1.4rem;border-radius:9px;font-family:'Inter';font-weight:600;font-size:.85rem;z-index:9999;animation:tu .3s ease;box-shadow:0 4px 16px rgba(0,0,0,.2);white-space:nowrap;}
+.t-ok{background:#166634;color:white;}.t-err{background:#991b1b;color:white;}.t-warn{background:#92400e;color:white;}
+@keyframes tu{from{opacity:0;transform:translate(-50%,12px);}to{opacity:1;transform:translate(-50%,0);}}
+
+/* ADD VOYAGE FORM */
+#add-voyage-panel{display:none;border-top:1px solid var(--lgray);margin-top:1rem;padding-top:1rem;}
+
+/* CHAUFFEUR CARD */
+.drv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.drv-card{background:white;border-radius:14px;padding:1.3rem;box-shadow:var(--sh);border-top:3px solid var(--lgray);transition:transform .2s;}
+.drv-card:hover{transform:translateY(-2px);}
+.drv-card.status-actif{border-top-color:var(--ok);}
+.drv-card.status-absent{border-top-color:var(--err);}
+.drv-card.status-conge{border-top-color:var(--warn);}
+.drv-card.status-maladie{border-top-color:#8b5cf6;}
+.drv-top{display:flex;align-items:center;gap:.9rem;margin-bottom:.9rem;}
+.drv-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.av-actif{background:#dcfce7;}.av-absent{background:#fee2e2;}.av-conge{background:#fef3c7;}.av-maladie{background:#ede9fe;}
+.drv-name{font-size:.95rem;font-weight:700;color:var(--dark);}
+.drv-meta{font-size:.75rem;color:var(--gray);margin-top:.1rem;}
+.drv-stats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.9rem;}
+.ds-item{background:#f9fafb;border-radius:8px;padding:.5rem .7rem;}
+.ds-lbl{font-size:.65rem;color:var(--gray);margin-bottom:.1rem;}
+.ds-val{font-size:.85rem;font-weight:700;color:var(--dark);}
+.drv-actions{display:flex;gap:.5rem;flex-wrap:wrap;}
+
+/* ABSENCE TIMELINE */
+.abs-timeline{display:flex;flex-direction:column;gap:.7rem;}
+.abs-item{display:flex;align-items:flex-start;gap:.8rem;padding:.8rem;border-radius:10px;border:1px solid var(--lgray);}
+.abs-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.abs-info{flex:1;}
+.abs-name{font-size:.88rem;font-weight:700;}.abs-reason{font-size:.78rem;color:var(--gray);margin-top:.1rem;}
+.abs-dates{font-size:.75rem;color:var(--gray);margin-top:.2rem;}
+.abs-dur{font-size:.72rem;font-weight:600;padding:.18rem .6rem;border-radius:12px;margin-top:.3rem;display:inline-block;}
+
+/* STATUS SELECT */
+.status-select{padding:.3rem .6rem;border-radius:6px;border:1.5px solid var(--lgray);font-family:'Inter';font-size:.78rem;cursor:pointer;}
+.status-select:focus{outline:none;border-color:var(--dark);}
+
+/* ALERT PANEL */
+.alert-panel{background:#fee2e2;border:1px solid #fecaca;border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.5rem;display:none;}
+.alert-panel h4{font-size:.88rem;font-weight:700;color:#991b1b;margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem;}
+.alert-panel ul{padding-right:1.2rem;font-size:.82rem;color:#991b1b;line-height:1.8;}
+
+/* ─── EDIT DRIVER MODAL specifics ─── */
+.edit-drv-tabs{display:flex;gap:.4rem;margin-bottom:1.2rem;border-bottom:1px solid var(--lgray);padding-bottom:.6rem;}
+.etab{padding:.38rem .85rem;border-radius:7px;border:none;background:none;font-family:'Inter';font-size:.8rem;font-weight:600;cursor:pointer;color:var(--gray);}
+.etab.active{background:var(--dark);color:white;}
+.etab-panel{display:none;}.etab-panel.active{display:block;}
+
+/* VOYAGES PAR CHAUFFEUR mini table */
+.mini-table{width:100%;border-collapse:collapse;font-size:.78rem;}
+.mini-table th{background:#f9fafb;padding:.5rem .7rem;text-align:left;font-weight:600;color:var(--gray);border-bottom:1px solid var(--lgray);}
+.mini-table td{padding:.55rem .7rem;border-bottom:1px solid #f3f4f6;}
+.mini-table tr:last-child td{border:none;}
+
+/* PERFORMANCE BARS */
+.perf-bar-wrap{margin-bottom:1rem;}
+.perf-bar-label{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem;font-weight:600;}
+.perf-bar{height:8px;background:var(--lgray);border-radius:4px;overflow:hidden;}
+.perf-fill{height:100%;border-radius:4px;transition:width .5s ease;}
+
+@media(max-width:900px){.sidebar{width:200px;}.main{margin-right:200px;}}
+@media(max-width:640px){.sidebar{display:none;}.main{margin-right:0;}}
+@media print{.sidebar,.topbar,.btn,button:not(.print-keep){display:none;}.ticket-print{box-shadow:none;border:2px solid #333;}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="bus-ico">🚌</div>
+      <h1>SRT Tozeur — Administration</h1>
+      <p>Accès réservé au personnel autorisé</p>
+    </div>
+    <div id="lerr" class="login-err"></div>
+    <div class="lf"><label>Email</label><input id="lemail" type="email" value="admin@srt-tozeur.tn" autocomplete="username"></div>
+    <div class="lf"><label>Mot de passe</label><input id="lpass" type="password" value="admin123" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="login-btn" onclick="doLogin()">Se connecter →</button>
+    <div class="login-hint">🔐 admin@srt-tozeur.tn &nbsp;/&nbsp; admin123</div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-ico">🚌</div>
+      <h2>SRT Tozeur</h2>
+      <p>Panneau d'administration</p>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-sec-title">Principal</div>
+      <button class="sb-link active" onclick="nav('dashboard',this)"><span class="ic">📊</span>Dashboard</button>
+      <div class="sb-sec-title">Gestion</div>
+      <button class="sb-link" onclick="nav('voyages',this)"><span class="ic">🚌</span>Voyages</button>
+      <button class="sb-link" onclick="nav('chauffeurs',this)"><span class="ic">👨‍✈️</span>Chauffeurs</button>
+      <button class="sb-link" onclick="nav('reservations',this)"><span class="ic">🎫</span>Réservations</button>
+      <div class="sb-sec-title">Outils</div>
+      <button class="sb-link" onclick="window.open('index.html','_blank')"><span class="ic">🌐</span>Site public</button>
+    </nav>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-av">👔</div>
+        <div><div class="sb-user-name" id="sb-name">Admin</div><div class="sb-user-role">Administrateur</div></div>
+      </div>
+      <button class="sb-logout" onclick="doLogout()">↩ Déconnexion</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-right">
+        <span id="tb-date"></span>
+        <div class="status-dot" id="api-status">Connexion...</div>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div id="pg-dashboard" class="page active">
+      <div class="stats-grid" id="dash-stats">
+        <div class="stat-card bl"><div class="stat-ico si-bl">🚌</div><div><div class="stat-num" id="s-voyages">—</div><div class="stat-lbl">Voyages programmés</div></div></div>
+        <div class="stat-card gn"><div class="stat-ico si-gn">🎫</div><div><div class="stat-num" id="s-resa">—</div><div class="stat-lbl">Réservations totales</div></div></div>
+        <div class="stat-card am"><div class="stat-ico si-am">💰</div><div><div class="stat-num" id="s-rev">—</div><div class="stat-lbl">Revenus (TND)</div></div></div>
+        <div class="stat-card rd"><div class="stat-ico si-rd">💺</div><div><div class="stat-num" id="s-places">—</div><div class="stat-lbl">Places vendues</div></div></div>
+        <div class="stat-card" style="border-color:#8b5cf6"><div class="stat-ico" style="background:#ede9fe">👨‍✈️</div><div><div class="stat-num" id="s-absents" style="color:#7c3aed">—</div><div class="stat-lbl">Chauffeurs absents</div></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:1.2rem;flex-wrap:wrap;">
+        <div class="card">
+          <div class="card-head"><h3>🚌 Prochains voyages</h3><button class="btn btn-sm btn-ol" onclick="nav('voyages')">Voir tout →</button></div>
+          <div class="card-body" style="padding:0"><div class="tbl-wrap"><table><thead><tr><th>Trajet</th><th>Date</th><th>Départ</th><th>Chauffeur</th><th>Places</th><th>Statut</th></tr></thead><tbody id="dash-voyages"></tbody></table></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>📈 Taux d'occupation</h3></div>
+          <div class="card-body"><div class="chart-bars" id="dash-chart"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🎫 Dernières réservations</h3><button class="btn btn-sm btn-ol" onclick="nav('reservations')">Voir tout →</button></div>
+        <div class="card-body" style="padding:0"><div class="tbl-wrap"><table><thead><tr><th>N° Ticket</th><th>Passager</th><th>Trajet</th><th>Places</th><th>Total</th><th>Paiement</th><th>Date</th></tr></thead><tbody id="dash-resa"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ── VOYAGES ── -->
+    <div id="pg-voyages" class="page">
+      <div class="card">
+        <div class="card-head">
+          <h3>🚌 Gestion des voyages</h3>
+          <button class="btn btn-red" onclick="toggleAddVoyage()">+ Ajouter un voyage</button>
+        </div>
+        <div class="card-body">
+          <div id="add-voyage-panel">
+            <div class="alert-info alert-box">ℹ️ Le voyage sera ajouté en mémoire (pour persister, connecter à votre API POST /api/voyages).</div>
+            <div class="form-grid">
+              <div class="fg"><label>Ville départ</label><input id="v-dep" type="text" placeholder="Tozeur"></div>
+              <div class="fg"><label>Ville arrivée</label><input id="v-arr" type="text" placeholder="Tunis"></div>
+              <div class="fg"><label>Date</label><input id="v-date" type="date"></div>
+              <div class="fg"><label>Heure départ</label><input id="v-hdep" type="time"></div>
+              <div class="fg"><label>Heure arrivée</label><input id="v-harr" type="time"></div>
+              <div class="fg"><label>Chauffeur</label><input id="v-chauf" type="text" placeholder="Nom du chauffeur"></div>
+              <div class="fg"><label>Bus (immatriculation)</label><input id="v-bus" type="text" placeholder="BUS-001"></div>
+              <div class="fg"><label>Prix (TND)</label><input id="v-prix" type="number" placeholder="35" min="1"></div>
+              <div class="fg"><label>Capacité (places)</label><input id="v-cap" type="number" placeholder="50" min="10"></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-dark" onclick="addVoyage()">💾 Enregistrer</button>
+              <button class="btn btn-ol" onclick="toggleAddVoyage()">Annuler</button>
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Trajet</th><th>Date</th><th>Départ</th><th>Arrivée</th><th>Chauffeur</th><th>Bus</th><th>Prix</th><th>Occupation</th><th>Actions</th></tr></thead>
+            <tbody id="voyages-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RESERVATIONS ── -->
+    <div id="pg-reservations" class="page">
+      <div class="card">
+        <div class="card-head">
+          <h3>🎫 Toutes les réservations</h3>
+          <div style="display:flex;gap:.6rem;align-items:center;">
+            <input type="text" id="resa-search" placeholder="Rechercher nom, ticket..." oninput="filterResa(this.value)"
+              style="padding:.42rem .8rem;border:1.5px solid var(--lgray);border-radius:7px;font-family:Inter;font-size:.8rem;width:200px;">
+            <button class="btn btn-sm btn-ol" onclick="loadReservations()">🔄 Actualiser</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>N° Ticket</th><th>Passager</th><th>CIN</th><th>Téléphone</th><th>Voyage</th><th>Places</th><th>Total</th><th>Paiement</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="resa-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CHAUFFEURS ── -->
+    <div id="pg-chauffeurs" class="page">
+
+      <!-- Alert panel: absences du jour -->
+      <div class="alert-panel" id="abs-alert-panel">
+        <h4>⚠️ Chauffeurs absents aujourd'hui</h4>
+        <ul id="abs-alert-list"></ul>
+      </div>
+
+      <!-- Stats chauffeurs -->
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.5rem;">
+        <div class="stat-card gn"><div class="stat-ico si-gn">✅</div><div><div class="stat-num" id="dc-actif">0</div><div class="stat-lbl">Actifs</div></div></div>
+        <div class="stat-card rd"><div class="stat-ico si-rd">🤒</div><div><div class="stat-num" id="dc-absent">0</div><div class="stat-lbl">Absents / Maladie</div></div></div>
+        <div class="stat-card am"><div class="stat-ico si-am">🏖️</div><div><div class="stat-num" id="dc-conge">0</div><div class="stat-lbl">En congé</div></div></div>
+        <div class="stat-card bl"><div class="stat-ico si-bl">👨‍✈️</div><div><div class="stat-num" id="dc-total">0</div><div class="stat-lbl">Total</div></div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:1.5rem;align-items:start;">
+        <!-- left: chauffeur cards -->
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h3>👨‍✈️ Liste des chauffeurs</h3>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                <button class="btn btn-sm btn-ol" onclick="filterDrivers('all')" id="flt-all">Tous</button>
+                <button class="btn btn-sm btn-ol" onclick="filterDrivers('actif')" id="flt-actif">Actifs</button>
+                <button class="btn btn-sm btn-ol" onclick="filterDrivers('absent')" id="flt-absent">Absents</button>
+                <button class="btn btn-sm btn-ol" onclick="filterDrivers('conge')" id="flt-conge">Congé</button>
+                <button class="btn btn-red btn-sm" onclick="openAddDriver()">+ Ajouter</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- Search bar for drivers -->
+              <div style="margin-bottom:1rem;">
+                <input type="text" id="drv-search" placeholder="🔍 Rechercher un chauffeur..." oninput="searchDrivers(this.value)"
+                  style="width:100%;padding:.55rem .9rem;border:1.5px solid var(--lgray);border-radius:9px;font-family:Inter;font-size:.85rem;">
+              </div>
+              <div class="drv-grid" id="drv-cards"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- right: absence log -->
+        <div>
+          <div class="card" style="margin-bottom:1rem">
+            <div class="card-head"><h3>📋 Signaler une absence</h3></div>
+            <div class="card-body">
+              <div class="fg" style="margin-bottom:.8rem">
+                <label>Chauffeur</label>
+                <select id="abs-drv" style="width:100%;padding:.58rem .85rem;border:1.5px solid var(--lgray);border-radius:8px;font-family:Inter;font-size:.85rem"></select>
+              </div>
+              <div class="fg" style="margin-bottom:.8rem">
+                <label>Motif</label>
+                <select id="abs-motif" style="width:100%;padding:.58rem .85rem;border:1.5px solid var(--lgray);border-radius:8px;font-family:Inter;font-size:.85rem">
+                  <option value="maladie">🤒 Maladie</option>
+                  <option value="absent">🚫 Absence non justifiée</option>
+                  <option value="conge">🏖️ Congé</option>
+                  <option value="urgence">🚨 Urgence familiale</option>
+                  <option value="formation">📚 Formation</option>
+                </select>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.8rem">
+                <div class="fg"><label>Du</label><input id="abs-from" type="date" style="width:100%;padding:.58rem .85rem;border:1.5px solid var(--lgray);border-radius:8px;font-family:Inter;font-size:.85rem"></div>
+                <div class="fg"><label>Au</label><input id="abs-to" type="date" style="width:100%;padding:.58rem .85rem;border:1.5px solid var(--lgray);border-radius:8px;font-family:Inter;font-size:.85rem"></div>
+              </div>
+              <div class="fg" style="margin-bottom:.8rem">
+                <label>Remplaçant (optionnel)</label>
+                <select id="abs-replace" style="width:100%;padding:.58rem .85rem;border:1.5px solid var(--lgray);border-radius:8px;font-family:Inter;font-size:.85rem">
+                  <option value="">-- Pas de remplaçant --</option>
+                </select>
+              </div>
+              <div class="fg" style="margin-bottom:.8rem">
+                <label>Note</label>
+                <input id="abs-note" type="text" placeholder="Remarque optionnelle" style="width:100%;padding:.58rem .85rem;border:1.5px solid var(--lgray);border-radius:8px;font-family:Inter;font-size:.85rem">
+              </div>
+              <button class="btn btn-red" style="width:100%" onclick="signalAbsence()">⚠️ Enregistrer l'absence</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>📅 Historique absences</h3><button class="btn btn-sm btn-ol" onclick="loadAbsences()">🔄</button></div>
+            <div class="card-body" style="padding:.5rem 0">
+              <div class="abs-timeline" id="abs-timeline" style="padding:0 1rem 1rem"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+<!-- ADD DRIVER MODAL -->
+<div class="overlay" id="add-drv-modal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head"><h3>👨‍✈️ Ajouter un chauffeur</h3><button class="modal-close" onclick="closeModal('add-drv-modal')">✕</button></div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+        <div class="fg"><label>Nom complet *</label><input id="nd-name" type="text" placeholder="Prénom Nom"></div>
+        <div class="fg"><label>CIN *</label><input id="nd-cin" type="text" placeholder="12345678"></div>
+        <div class="fg"><label>Téléphone *</label><input id="nd-phone" type="text" placeholder="XX XXX XXX"></div>
+        <div class="fg"><label>N° Permis *</label><input id="nd-permis" type="text" placeholder="TN-XXXXXX"></div>
+        <div class="fg"><label>Expiration permis</label><input id="nd-exp" type="date"></div>
+        <div class="fg"><label>Bus assigné</label><input id="nd-bus" type="text" placeholder="BUS-001"></div>
+        <div class="fg"><label>Email</label><input id="nd-email" type="email" placeholder="chauffeur@srt.tn"></div>
+        <div class="fg"><label>Date d'embauche</label><input id="nd-hire" type="date"></div>
+        <div class="fg" style="grid-column:1/-1"><label>Adresse</label><input id="nd-addr" type="text" placeholder="Adresse complète"></div>
+        <div class="fg" style="grid-column:1/-1"><label>Note interne</label><input id="nd-note" type="text" placeholder="Remarque optionnelle"></div>
+      </div>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+        <button class="btn btn-ol" onclick="closeModal('add-drv-modal')">Annuler</button>
+        <button class="btn btn-red" onclick="addDriver()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT DRIVER MODAL -->
+<div class="overlay" id="edit-drv-modal">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-head">
+      <h3 id="edit-drv-title">✏️ Modifier le chauffeur</h3>
+      <button class="modal-close" onclick="closeModal('edit-drv-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-drv-id">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+        <div class="fg"><label>Nom complet *</label><input id="edit-name" type="text"></div>
+        <div class="fg"><label>CIN *</label><input id="edit-cin" type="text"></div>
+        <div class="fg"><label>Téléphone *</label><input id="edit-phone" type="text"></div>
+        <div class="fg"><label>N° Permis *</label><input id="edit-permis" type="text"></div>
+        <div class="fg"><label>Expiration permis</label><input id="edit-exp" type="date"></div>
+        <div class="fg"><label>Bus assigné</label><input id="edit-bus" type="text"></div>
+        <div class="fg"><label>Email</label><input id="edit-email" type="email"></div>
+        <div class="fg"><label>Date d'embauche</label><input id="edit-hire" type="date"></div>
+        <div class="fg" style="grid-column:1/-1"><label>Adresse</label><input id="edit-addr" type="text"></div>
+        <div class="fg" style="grid-column:1/-1"><label>Note interne</label><input id="edit-note-field" type="text"></div>
+      </div>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+        <button class="btn btn-ol" onclick="closeModal('edit-drv-modal')">Annuler</button>
+        <button class="btn btn-red" onclick="saveEditDriver()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DRIVER DETAIL MODAL (tabbed) -->
+<div class="overlay" id="drv-detail-modal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-head">
+      <h3 id="drv-detail-title">Fiche chauffeur</h3>
+      <button class="modal-close" onclick="closeModal('drv-detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="drv-detail-body"></div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="overlay" id="del-drv-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-head"><h3>🗑️ Confirmer la suppression</h3><button class="modal-close" onclick="closeModal('del-drv-modal')">✕</button></div>
+    <div class="modal-body">
+      <p id="del-drv-msg" style="font-size:.9rem;margin-bottom:1.4rem;line-height:1.6;color:#374151"></p>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end">
+        <button class="btn btn-ol" onclick="closeModal('del-drv-modal')">Annuler</button>
+        <button class="btn btn-err" id="del-drv-confirm">🗑️ Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKET MODAL -->
+<div class="overlay" id="tkt-modal">
+  <div class="modal">
+    <div class="modal-head"><h3>🎫 Ticket</h3><button class="modal-close" onclick="closeModal('tkt-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="ticket-print" id="tkt-content"></div>
+      <div style="display:flex;gap:.6rem;justify-content:center;margin-top:1rem;">
+        <button class="btn btn-dark" onclick="window.print()">🖨️ Imprimer</button>
+        <button class="btn btn-ol" onclick="closeModal('tkt-modal')">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VOYAGE DETAIL MODAL -->
+<div class="overlay" id="voy-modal">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-head"><h3 id="voy-modal-title">Détail du voyage</h3><button class="modal-close" onclick="closeModal('voy-modal')">✕</button></div>
+    <div class="modal-body" id="voy-modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   GLOBALS & UTILS
+══════════════════════════════════════════════════════ */
+const API = 'http://localhost:5000/api';
+let authToken = null;
+let allVoyages = [];
+let allResa = [];
+
+function toast(msg, type='ok') {
+  const el = document.createElement('div');
+  el.className = `toast t-${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function fmtDate(d) {
+  if (!d) return '—';
+  try { return new Date(d).toLocaleDateString('fr-TN',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+  catch { return d; }
+}
+function fmtDateTime(d) {
+  if (!d) return '—';
+  try { return new Date(d).toLocaleString('fr-TN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+  catch { return d; }
+}
+const payIco = {'especes':'💵','carte':'💳','d17':'📱','flouci':'🟣','cash':'💵'};
+
+document.getElementById('tb-date').textContent =
+  new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* ══════════════════════════════════════════════════════
+   LOGIN / LOGOUT
+══════════════════════════════════════════════════════ */
+async function doLogin() {
+  const email = document.getElementById('lemail').value.trim();
+  const pass  = document.getElementById('lpass').value;
+  const errEl = document.getElementById('lerr');
+  errEl.style.display = 'none';
+  try {
+    const r = await fetch(`${API}/admin/login`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email, password: pass})
+    });
+    const data = await r.json();
+    if (!r.ok || !data.success) {
+      errEl.style.display = 'block';
+      errEl.textContent = data.error || 'Identifiants incorrects';
+      return;
+    }
+    authToken = data.token;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('sb-name').textContent = email.split('@')[0];
+    checkApiStatus();
+    nav('dashboard');
+  } catch {
+    errEl.style.display = 'block';
+    errEl.textContent = 'Impossible de joindre le serveur (port 5000)';
+  }
+}
+function doLogout() {
+  authToken = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+/* ══════════════════════════════════════════════════════
+   API STATUS
+══════════════════════════════════════════════════════ */
+async function checkApiStatus() {
+  const el = document.getElementById('api-status');
+  try {
+    const r = await fetch(`${API}/health`);
+    if (r.ok) {
+      el.textContent = '✓ Backend connecté';
+      el.style.background = '#dcfce7'; el.style.color = '#166534';
+    } else throw new Error();
+  } catch {
+    el.textContent = '✗ Backend hors ligne';
+    el.style.background = '#fee2e2'; el.style.color = '#991b1b';
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════ */
+function nav(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-link').forEach(b => b.classList.remove('active'));
+  const pg = document.getElementById('pg-' + page);
+  if (pg) pg.classList.add('active');
+  if (btn) btn.classList.add('active');
+  else {
+    document.querySelectorAll('.sb-link').forEach(b => {
+      if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(`'${page}'`)) b.classList.add('active');
+    });
+  }
+  const titles = {dashboard:'Dashboard', voyages:'Voyages', reservations:'Réservations', chauffeurs:'Gestion des Chauffeurs'};
+  document.getElementById('page-title').textContent = titles[page] || page;
+  if (page === 'dashboard')    loadDashboard();
+  if (page === 'voyages')      loadVoyages();
+  if (page === 'reservations') loadReservations();
+  if (page === 'chauffeurs')   loadChauffeurs();  // ← FIX: was missing
+}
+
+/* ══════════════════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════════════════ */
+async function loadDashboard() {
+  try {
+    const [voyages, resas] = await Promise.all([
+      fetch(`${API}/voyages`).then(r => r.json()),
+      fetch(`${API}/admin/reservations`).then(r => r.json())
+    ]);
+    allVoyages = Array.isArray(voyages) ? voyages : [];
+    allResa = Array.isArray(resas) ? resas : [];
+
+    document.getElementById('s-voyages').textContent = allVoyages.length;
+    document.getElementById('s-resa').textContent = allResa.length;
+    const rev = allResa.reduce((s, r) => s + (Number(r.total)||0), 0);
+    document.getElementById('s-rev').textContent = rev.toFixed(0);
+    const places = allResa.reduce((s, r) => {
+      try { return s + JSON.parse(r.places||'[]').length; } catch { return s; }
+    }, 0);
+    document.getElementById('s-places').textContent = places;
+
+    // prochains voyages
+    const vTbody = document.getElementById('dash-voyages');
+    if (!allVoyages.length) {
+      vTbody.innerHTML = '<tr><td colspan="6" class="empty"><div class="ei">🚌</div><p>Aucun voyage</p></td></tr>';
+    } else {
+      vTbody.innerHTML = allVoyages.slice(0,6).map(v => {
+        const pct = v.capacite ? Math.round((v.capacite - v.places_libres) / v.capacite * 100) : 0;
+        const col = pct > 80 ? '#dc2626' : pct > 50 ? '#d97706' : '#16a34a';
+        const sc = v.places_libres === 0 ? 'b-err' : v.places_libres < 5 ? 'b-warn' : 'b-ok';
+        const sl = v.places_libres === 0 ? 'Complet' : `${v.places_libres} libre${v.places_libres>1?'s':''}`;
+        return `<tr>
+          <td><b>${v.ville_depart} → ${v.ville_arrivee}</b></td>
+          <td>${fmtDate(v.date)}</td><td><b>${v.heure_depart}</b></td>
+          <td>${v.chauffeur_nom}</td>
+          <td><div style="font-size:.72rem;color:var(--gray)">${(v.capacite||0)-(v.places_libres||0)}/${v.capacite||0}</div>
+              <div class="pbar" style="width:80px"><div class="pfill" style="width:${pct}%;background:${col}"></div></div></td>
+          <td><span class="badge ${sc}">${sl}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    const chart = document.getElementById('dash-chart');
+    chart.innerHTML = allVoyages.slice(0,8).map(v => {
+      const pct = v.capacite ? Math.round((v.capacite - v.places_libres) / v.capacite * 100) : 0;
+      const col = pct > 80 ? '#dc2626' : pct > 50 ? '#d97706' : '#16a34a';
+      return `<div class="cbar-item">
+        <div class="cbar-lbl">${v.ville_depart}→${v.ville_arrivee} ${v.heure_depart}</div>
+        <div class="cbar-wrap"><div class="cbar-fill" style="width:${pct}%;background:${col}"></div></div>
+        <div class="cbar-num">${pct}%</div>
+      </div>`;
+    }).join('') || '<p style="color:var(--gray);font-size:.82rem">Aucune donnée</p>';
+
+    renderResaTable(allResa.slice(0,5), 'dash-resa', true);
+    updateDriverStats();
+  } catch(e) {
+    console.error(e);
+    document.getElementById('dash-voyages').innerHTML =
+      `<tr><td colspan="6" style="color:var(--err);padding:1rem;font-size:.82rem">❌ Erreur de chargement. Vérifie que le backend est démarré.</td></tr>`;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   VOYAGES
+══════════════════════════════════════════════════════ */
+async function loadVoyages() {
+  const tbody = document.getElementById('voyages-table');
+  tbody.innerHTML = `<tr><td colspan="10"><div class="loading"><div class="spin"></div>Chargement...</div></td></tr>`;
+  try {
+    const data = await fetch(`${API}/voyages`).then(r => r.json());
+    allVoyages = Array.isArray(data) ? data : [];
+    if (!allVoyages.length) {
+      tbody.innerHTML = '<tr><td colspan="10"><div class="empty"><div class="ei">🚌</div><p>Aucun voyage trouvé</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = allVoyages.map(v => {
+      const taken = v.capacite - v.places_libres;
+      const pct = v.capacite ? Math.round(taken / v.capacite * 100) : 0;
+      const col = pct > 80 ? '#dc2626' : pct > 50 ? '#d97706' : '#16a34a';
+      return `<tr>
+        <td style="color:var(--gray);font-size:.75rem">${v.id}</td>
+        <td><b>${v.ville_depart}</b> → <b>${v.ville_arrivee}</b></td>
+        <td>${fmtDate(v.date)}</td><td><b>${v.heure_depart}</b></td>
+        <td>${v.heure_arrivee}</td><td>${v.chauffeur_nom}</td>
+        <td><span class="badge b-gray">${v.bus_immat}</span></td>
+        <td><b style="color:#d97706">${v.prix} TND</b></td>
+        <td><div style="font-size:.72rem;color:var(--gray);margin-bottom:2px">${taken}/${v.capacite} places</div>
+            <div class="pbar" style="width:90px"><div class="pfill" style="width:${pct}%;background:${col}"></div></div></td>
+        <td><button class="btn btn-sm btn-dark" onclick="showVoyageDetail(${v.id})">👁 Détail</button></td>
+      </tr>`;
+    }).join('');
+  } catch {
+    tbody.innerHTML = `<tr><td colspan="10" style="padding:1.5rem;color:var(--err);font-size:.82rem">❌ Impossible de charger les voyages. Serveur démarré ?</td></tr>`;
+  }
+}
+function toggleAddVoyage() {
+  const p = document.getElementById('add-voyage-panel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+function addVoyage() {
+  const dep = document.getElementById('v-dep').value.trim();
+  const arr = document.getElementById('v-arr').value.trim();
+  const date = document.getElementById('v-date').value;
+  const hdep = document.getElementById('v-hdep').value;
+  const harr = document.getElementById('v-harr').value;
+  const chauf = document.getElementById('v-chauf').value.trim();
+  const bus = document.getElementById('v-bus').value.trim();
+  const prix = parseFloat(document.getElementById('v-prix').value);
+  const cap = parseInt(document.getElementById('v-cap').value);
+  if (!dep||!arr||!date||!hdep||!chauf||!bus||!prix||!cap) { toast('Veuillez remplir tous les champs obligatoires','err'); return; }
+  allVoyages.unshift({id:allVoyages.length+100, ville_depart:dep, ville_arrivee:arr, date, heure_depart:hdep, heure_arrivee:harr, chauffeur_nom:chauf, bus_immat:bus, prix, capacite:cap, places_reservees:[], places_libres:cap});
+  toggleAddVoyage();
+  loadVoyages();
+  toast('Voyage ajouté avec succès ✅');
+}
+async function showVoyageDetail(id) {
+  const v = allVoyages.find(x => x.id === id);
+  if (!v) return;
+  const taken = v.capacite - v.places_libres;
+  const pct = v.capacite ? Math.round(taken / v.capacite * 100) : 0;
+  const col = pct > 80 ? '#dc2626' : pct > 50 ? '#d97706' : '#16a34a';
+  const taken_seats = Array.isArray(v.places_reservees) ? v.places_reservees : [];
+  let seatHTML = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:280px;margin:1rem auto">';
+  seatHTML += '<div style="background:#dbeafe;border:2px solid #2563eb;border-radius:5px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#1e40af">✦</div>';
+  for (let i = 1; i <= v.capacite; i++) {
+    const isTaken = taken_seats.includes(i);
+    seatHTML += `<div style="background:${isTaken?'#fee2e2':'#dcfce7'};border:2px solid ${isTaken?'#dc2626':'#16a34a'};border-radius:5px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:${isTaken?'#991b1b':'#166534'}">${i}</div>`;
+  }
+  seatHTML += '</div>';
+  document.getElementById('voy-modal-title').textContent = `${v.ville_depart} → ${v.ville_arrivee} — ${fmtDate(v.date)}`;
+  document.getElementById('voy-modal-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1.2rem">
+      <div style="background:#f9fafb;border-radius:9px;padding:.8rem"><div style="font-size:.7rem;color:var(--gray);margin-bottom:.2rem">Départ</div><div style="font-weight:700;font-size:1rem">${v.heure_depart}</div></div>
+      <div style="background:#f9fafb;border-radius:9px;padding:.8rem"><div style="font-size:.7rem;color:var(--gray);margin-bottom:.2rem">Arrivée</div><div style="font-weight:700;font-size:1rem">${v.heure_arrivee}</div></div>
+      <div style="background:#f9fafb;border-radius:9px;padding:.8rem"><div style="font-size:.7rem;color:var(--gray);margin-bottom:.2rem">Chauffeur</div><div style="font-weight:700">${v.chauffeur_nom}</div></div>
+      <div style="background:#f9fafb;border-radius:9px;padding:.8rem"><div style="font-size:.7rem;color:var(--gray);margin-bottom:.2rem">Bus</div><div style="font-weight:700">${v.bus_immat}</div></div>
+    </div>
+    <div style="background:#f9fafb;border-radius:9px;padding:.9rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:.7rem;color:var(--gray)">Occupation</div><div style="font-weight:700;font-size:.95rem">${taken} / ${v.capacite} places (${pct}%)</div></div>
+      <div style="font-size:1.4rem;font-weight:900;color:#d97706">${v.prix} TND</div>
+    </div>
+    <div class="pbar" style="margin-bottom:1rem"><div class="pfill" style="width:${pct}%;background:${col};height:8px;border-radius:3px"></div></div>
+    <div style="font-size:.82rem;font-weight:600;color:var(--gray);margin-bottom:.5rem">Plan des places :</div>
+    <div style="font-size:.72rem;color:var(--gray);display:flex;gap:1rem;margin-bottom:.5rem"><span>🟦 Conducteur</span><span style="color:#16a34a">🟩 Libre</span><span style="color:#dc2626">🟥 Réservé</span></div>
+    ${seatHTML}`;
+  document.getElementById('voy-modal').classList.add('open');
+}
+
+/* ══════════════════════════════════════════════════════
+   RESERVATIONS
+══════════════════════════════════════════════════════ */
+async function loadReservations() {
+  const tbody = document.getElementById('resa-table');
+  tbody.innerHTML = `<tr><td colspan="10"><div class="loading"><div class="spin"></div>Chargement...</div></td></tr>`;
+  try {
+    const data = await fetch(`${API}/admin/reservations`).then(r => r.json());
+    allResa = Array.isArray(data) ? data : [];
+    renderResaTable(allResa, 'resa-table', false);
+  } catch {
+    tbody.innerHTML = `<tr><td colspan="10" style="padding:1.5rem;color:var(--err);font-size:.82rem">❌ Impossible de charger les réservations.</td></tr>`;
+  }
+}
+function renderResaTable(list, tbodyId, compact) {
+  const tbody = document.getElementById(tbodyId);
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="${compact?7:10}"><div class="empty"><div class="ei">🎫</div><p>Aucune réservation</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(r => {
+    let places = [];
+    try { places = JSON.parse(r.places||'[]'); } catch {}
+    const vl = (() => { const v = allVoyages.find(x => x.id === r.voyage_id); return v ? `${v.ville_depart}→${v.ville_arrivee}` : `Voyage #${r.voyage_id}`; })();
+    const pi = payIco[r.mode_paiement?.toLowerCase()] || '💳';
+    if (compact) return `<tr>
+      <td><b style="color:var(--dark);font-size:.75rem">${r.numero_ticket}</b></td>
+      <td>${r.nom_passager}</td><td>${vl}</td>
+      <td><span class="badge b-info">${places.join(', ')||'—'}</span></td>
+      <td><b style="color:#d97706">${Number(r.total).toFixed(2)} TND</b></td>
+      <td>${pi} ${r.mode_paiement}</td>
+      <td style="font-size:.72rem;color:var(--gray)">${fmtDateTime(r.date_reservation)}</td>
+    </tr>`;
+    return `<tr>
+      <td><b style="font-size:.75rem;color:var(--dark)">${r.numero_ticket}</b></td>
+      <td><b>${r.nom_passager}</b></td>
+      <td style="font-size:.75rem;font-family:monospace">${r.cin_passager}</td>
+      <td>${r.telephone}</td><td>${vl}</td>
+      <td><span class="badge b-info">${places.join(', ')||'—'}</span></td>
+      <td><b style="color:#d97706">${Number(r.total).toFixed(2)} TND</b></td>
+      <td>${pi} <span style="font-size:.75rem">${r.mode_paiement}</span></td>
+      <td style="font-size:.72rem;color:var(--gray)">${fmtDateTime(r.date_reservation)}</td>
+      <td><button class="btn btn-sm btn-dark" onclick="showTicket(${r.id})">🎫</button></td>
+    </tr>`;
+  }).join('');
+}
+function filterResa(q) {
+  const lq = q.toLowerCase();
+  const filtered = q ? allResa.filter(r =>
+    r.numero_ticket?.toLowerCase().includes(lq) ||
+    r.nom_passager?.toLowerCase().includes(lq) ||
+    r.cin_passager?.includes(q) || r.telephone?.includes(q)) : allResa;
+  renderResaTable(filtered, 'resa-table', false);
+}
+async function showTicket(id) {
+  const r = allResa.find(x => x.id === id);
+  if (!r) return;
+  let places = [];
+  try { places = JSON.parse(r.places||'[]'); } catch {}
+  const v = allVoyages.find(x => x.id === r.voyage_id);
+  const pi = payIco[r.mode_paiement?.toLowerCase()] || '💳';
+  document.getElementById('tkt-content').innerHTML = `
+    <div class="tp-head">
+      <div><div class="tp-co">🚌 SRT Tozeur — Ticket officiel</div><div style="font-size:.68rem;opacity:.6;margin-top:1px">Société Régionale de Transport</div></div>
+      <div class="tp-no">${r.numero_ticket}</div>
+    </div>
+    <div class="tp-body">
+      <div class="tp-row">
+        <div><div class="tpl">De</div><div class="tpv" style="font-size:1rem">${v?.ville_depart||'—'}</div></div>
+        <div style="font-size:1.3rem;color:#ddd">→</div>
+        <div><div class="tpl">À</div><div class="tpv" style="font-size:1rem">${v?.ville_arrivee||'—'}</div></div>
+      </div>
+      <hr class="tp-div">
+      <div class="tp-row">
+        <div><div class="tpl">Date</div><div class="tpv">${fmtDate(v?.date)}</div></div>
+        <div><div class="tpl">Départ</div><div class="tpv">${v?.heure_depart||'—'}</div></div>
+        <div><div class="tpl">Arrivée</div><div class="tpv">${v?.heure_arrivee||'—'}</div></div>
+      </div>
+      <hr class="tp-div">
+      <div class="tp-row">
+        <div><div class="tpl">Passager</div><div class="tpv">${r.nom_passager}</div></div>
+        <div><div class="tpl">CIN</div><div class="tpv">${r.cin_passager}</div></div>
+      </div>
+      <div class="tp-row">
+        <div><div class="tpl">Chauffeur</div><div class="tpv">${v?.chauffeur_nom||'—'}</div></div>
+        <div><div class="tpl">Bus</div><div class="tpv">${v?.bus_immat||'—'}</div></div>
+      </div>
+      <div class="tp-row">
+        <div><div class="tpl">Paiement</div><div class="tpv">${pi} ${r.mode_paiement}</div></div>
+        <div><div class="tpl">Émis le</div><div class="tpv">${fmtDateTime(r.date_reservation)}</div></div>
+      </div>
+      <hr class="tp-div">
+      <div class="tp-seat">${places.join(' · ')||'—'}</div>
+      <div class="tp-sl">Numéro${places.length>1?'s':''} de place${places.length>1?'s':''}</div>
+    </div>
+    <div class="tp-foot">
+      <div><div style="font-size:.68rem;color:var(--gray)">Montant payé</div><div class="tp-price">${Number(r.total).toFixed(2)} TND</div></div>
+      <div style="font-size:.68rem;color:var(--gray);text-align:right">Présentez ce ticket<br>à bord du bus</div>
+    </div>`;
+  document.getElementById('tkt-modal').classList.add('open');
+}
+
+/* ══════════════════════════════════════════════════════
+   CHAUFFEURS — DONNÉES
+══════════════════════════════════════════════════════ */
+let drivers = [
+  {id:1, nom:'Ali Ben Salem',    cin:'08234567', phone:'55 234 567', email:'ali.bensalem@srt.tn',      permis:'TN-18734', exp_permis:'2027-08-15', bus:'BUS-001', adresse:'Rue Habib Bourguiba, Tozeur', date_embauche:'2018-03-01', status:'actif',   voyages_total:142, note:''},
+  {id:2, nom:'Mohamed Gharbi',   cin:'10987654', phone:'98 765 432', email:'m.gharbi@srt.tn',           permis:'TN-29045', exp_permis:'2026-11-30', bus:'BUS-002', adresse:'Avenue de l\'Environnement, Tozeur', date_embauche:'2019-07-15', status:'actif',   voyages_total:98,  note:''},
+  {id:3, nom:'Kamel Jendoubi',   cin:'12345678', phone:'55 987 654', email:'k.jendoubi@srt.tn',         permis:'TN-31122', exp_permis:'2027-03-20', bus:'BUS-003', adresse:'Cite El Wafa, Tozeur',              date_embauche:'2017-11-10', status:'actif',   voyages_total:115, note:'Expérimenté longue distance'},
+  {id:4, nom:'Nabil Trabelsi',   cin:'20001234', phone:'99 111 222', email:'n.trabelsi@srt.tn',         permis:'TN-40088', exp_permis:'2026-06-10', bus:'BUS-001', adresse:'Nefta Route, Tozeur',               date_embauche:'2021-02-20', status:'actif',   voyages_total:76,  note:''},
+  {id:5, nom:'Slim Bouaziz',     cin:'09876543', phone:'55 321 654', email:'s.bouaziz@srt.tn',          permis:'TN-51234', exp_permis:'2028-01-15', bus:'BUS-004', adresse:'Quartier Populaire, Tozeur',        date_embauche:'2022-06-01', status:'actif',   voyages_total:43,  note:'Nouveau — en période d\'observation'},
+];
+
+let absences = [
+  {id:1, driver_id:2, motif:'maladie', date_from:'2026-06-10', date_to:'2026-06-13', remplacant_id:1, note:'Grippe',         reported_at:'2026-06-10T08:00:00'},
+  {id:2, driver_id:4, motif:'conge',   date_from:'2026-06-14', date_to:'2026-06-20', remplacant_id:3, note:'Congé annuel',   reported_at:'2026-06-08T09:00:00'},
+];
+let absIdCounter = 3;
+let drvIdCounter = 6;
+let currentDrvFilter = 'all';
+let currentDrvSearch = '';
+
+const statusLabels = {actif:'Actif', absent:'Absent', conge:'Congé', maladie:'Maladie', urgence:'Urgence', formation:'Formation'};
+const motifIcons   = {maladie:'🤒', absent:'🚫', conge:'🏖️', urgence:'🚨', formation:'📚'};
+const motifColors  = {maladie:'#fee2e2', absent:'#fee2e2', conge:'#fef3c7', urgence:'#fee2e2', formation:'#dbeafe'};
+const motifTextColors = {maladie:'#991b1b', absent:'#991b1b', conge:'#92400e', urgence:'#991b1b', formation:'#1e40af'};
+
+function daysBetween(from, to) {
+  return Math.round((new Date(to) - new Date(from)) / 86400000) + 1;
+}
+function isAbsentToday(driverId) {
+  const today = new Date().toISOString().split('T')[0];
+  return absences.some(a => a.driver_id === driverId && a.date_from <= today && a.date_to >= today);
+}
+function getDriverStatus(driver) {
+  const today = new Date().toISOString().split('T')[0];
+  const abs = absences.find(a => a.driver_id === driver.id && a.date_from <= today && a.date_to >= today);
+  return abs ? abs.motif : driver.status;
+}
+function getDriverAbsenceCount(driverId) {
+  return absences.filter(a => a.driver_id === driverId).length;
+}
+function getDriverTotalAbsDays(driverId) {
+  return absences.filter(a => a.driver_id === driverId).reduce((sum, a) => sum + daysBetween(a.date_from, a.date_to), 0);
+}
+
+/* ══════════════════════════════════════════════════════
+   CHAUFFEURS — LOAD PAGE
+══════════════════════════════════════════════════════ */
+function loadChauffeurs() {
+  updateDriverStats();
+  applyDriverFilter();
+  loadAbsences();
+  populateDriverSelects();
+  checkTodayAbsences();
+  // set today's date as default in absence form
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('abs-from').value = today;
+  document.getElementById('abs-to').value   = today;
+}
+
+function updateDriverStats() {
+  const today = new Date().toISOString().split('T')[0];
+  const absToday = drivers.filter(d => isAbsentToday(d.id));
+  const enConge  = absToday.filter(d => {
+    const a = absences.find(ab => ab.driver_id === d.id && ab.date_from <= today && ab.date_to >= today);
+    return a && a.motif === 'conge';
+  });
+  document.getElementById('dc-total').textContent  = drivers.length;
+  document.getElementById('dc-actif').textContent  = drivers.length - absToday.length;
+  document.getElementById('dc-absent').textContent = absToday.length - enConge.length;
+  document.getElementById('dc-conge').textContent  = enConge.length;
+  const sAbs = document.getElementById('s-absents');
+  if (sAbs) sAbs.textContent = absToday.length;
+}
+
+function checkTodayAbsences() {
+  const today = new Date().toISOString().split('T')[0];
+  const absent = drivers.filter(d => isAbsentToday(d.id));
+  const panel = document.getElementById('abs-alert-panel');
+  const list  = document.getElementById('abs-alert-list');
+  if (absent.length) {
+    panel.style.display = 'block';
+    list.innerHTML = absent.map(d => {
+      const a = absences.find(ab => ab.driver_id === d.id && ab.date_from <= today && ab.date_to >= today);
+      const repl = a?.remplacant_id ? drivers.find(dr => dr.id === a.remplacant_id) : null;
+      return `<li><b>${d.nom}</b> — ${motifIcons[a?.motif]||'🚫'} ${a?.motif||'absent'}
+        ${repl ? `→ Remplacé par <b>${repl.nom}</b>` : '→ <span style="color:#dc2626">Aucun remplaçant !</span>'}
+      </li>`;
+    }).join('');
+  } else {
+    panel.style.display = 'none';
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   CHAUFFEURS — RENDER CARDS
+══════════════════════════════════════════════════════ */
+function applyDriverFilter() {
+  let list = drivers;
+  if (currentDrvFilter !== 'all') {
+    list = list.filter(d => getDriverStatus(d) === currentDrvFilter
+      || (currentDrvFilter === 'absent' && isAbsentToday(d.id)));
+  }
+  if (currentDrvSearch) {
+    const q = currentDrvSearch.toLowerCase();
+    list = list.filter(d =>
+      d.nom.toLowerCase().includes(q) ||
+      d.cin.includes(q) ||
+      d.phone.includes(q) ||
+      d.bus.toLowerCase().includes(q) ||
+      d.permis.toLowerCase().includes(q));
+  }
+  renderDriverCards(list);
+}
+
+function filterDrivers(filter) {
+  currentDrvFilter = filter;
+  document.querySelectorAll('[id^="flt-"]').forEach(b => b.classList.remove('btn-dark'));
+  const el = document.getElementById('flt-' + filter);
+  if (el) el.classList.add('btn-dark');
+  applyDriverFilter();
+}
+
+function searchDrivers(q) {
+  currentDrvSearch = q;
+  applyDriverFilter();
+}
+
+function renderDriverCards(list) {
+  const container = document.getElementById('drv-cards');
+  if (!list.length) {
+    container.innerHTML = '<p style="color:var(--gray);font-size:.85rem;padding:.5rem">Aucun chauffeur trouvé.</p>';
+    return;
+  }
+  container.innerHTML = list.map(d => {
+    const status = getDriverStatus(d);
+    const avClass = status === 'actif' ? 'av-actif' : status === 'conge' ? 'av-conge' : status === 'maladie' ? 'av-maladie' : 'av-absent';
+    const cardClass = ['maladie','conge','absent'].includes(status) ? `status-${status}` : 'status-actif';
+    const expDate = new Date(d.exp_permis);
+    const daysToExp = Math.round((expDate - new Date()) / 86400000);
+    const permisWarn = daysToExp < 60;
+    const absCount = getDriverAbsenceCount(d.id);
+    const statusBadgeClass = status === 'actif' ? 'b-ok' : status === 'conge' ? 'b-warn' : 'b-err';
+    const yearsService = d.date_embauche ? Math.floor((new Date() - new Date(d.date_embauche)) / (86400000 * 365)) : '—';
+    return `<div class="drv-card ${cardClass}">
+      <div class="drv-top">
+        <div class="drv-av ${avClass}">${status==='actif'?'✅':status==='maladie'?'🤒':status==='conge'?'🏖️':'🚫'}</div>
+        <div style="flex:1">
+          <div class="drv-name">${d.nom}</div>
+          <div class="drv-meta">📱 ${d.phone} &nbsp;|&nbsp; 🚌 ${d.bus}</div>
+          <span class="badge ${statusBadgeClass}" style="margin-top:.3rem;display:inline-block">
+            ${motifIcons[status]||'✅'} ${statusLabels[status]||status}
+          </span>
+        </div>
+      </div>
+      <div class="drv-stats">
+        <div class="ds-item"><div class="ds-lbl">CIN</div><div class="ds-val" style="font-size:.76rem;font-family:monospace">${d.cin}</div></div>
+        <div class="ds-item"><div class="ds-lbl">Voyages</div><div class="ds-val">${d.voyages_total}</div></div>
+        <div class="ds-item" style="${permisWarn?'background:#fee2e2':''}">
+          <div class="ds-lbl" style="${permisWarn?'color:#dc2626':''}">Permis expire</div>
+          <div class="ds-val" style="font-size:.76rem;${permisWarn?'color:#dc2626':''}">${fmtDate(d.exp_permis)} ${permisWarn?'⚠️':''}</div>
+        </div>
+        <div class="ds-item"><div class="ds-lbl">Ancienneté</div><div class="ds-val">${yearsService} ans</div></div>
+      </div>
+      <div class="drv-actions">
+        <button class="btn btn-sm btn-dark" onclick="showDriverDetail(${d.id})">👁 Fiche</button>
+        <button class="btn btn-sm btn-ol" onclick="openEditDriver(${d.id})">✏️ Modifier</button>
+        <button class="btn btn-sm btn-err" onclick="confirmDeleteDriver(${d.id})">🗑️</button>
+        <select class="status-select" onchange="changeDriverStatus(${d.id},this.value)">
+          <option value="actif"   ${status==='actif'?'selected':''}>✅ Actif</option>
+          <option value="maladie" ${status==='maladie'?'selected':''}>🤒 Maladie</option>
+          <option value="absent"  ${status==='absent'?'selected':''}>🚫 Absent</option>
+          <option value="conge"   ${status==='conge'?'selected':''}>🏖️ Congé</option>
+        </select>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════
+   CHAUFFEURS — STATUS CHANGE
+══════════════════════════════════════════════════════ */
+function changeDriverStatus(id, newStatus) {
+  const d = drivers.find(x => x.id === id);
+  if (!d) return;
+  if (['maladie','absent','conge'].includes(newStatus) && !isAbsentToday(id)) {
+    const today = new Date().toISOString().split('T')[0];
+    absences.push({id:absIdCounter++, driver_id:id, motif:newStatus, date_from:today, date_to:today, remplacant_id:null, note:'Signalé depuis la liste', reported_at:new Date().toISOString()});
+  } else if (newStatus === 'actif') {
+    // remove today's absence if any
+    const today = new Date().toISOString().split('T')[0];
+    absences = absences.filter(a => !(a.driver_id === id && a.date_from <= today && a.date_to >= today));
+  }
+  d.status = newStatus === 'actif' ? 'actif' : 'actif'; // status via absences
+  updateDriverStats(); applyDriverFilter(); loadAbsences(); checkTodayAbsences();
+  toast(`Statut de ${d.nom} mis à jour ✅`);
+}
+
+/* ══════════════════════════════════════════════════════
+   CHAUFFEURS — DETAIL MODAL (avec onglets)
+══════════════════════════════════════════════════════ */
+function showDriverDetail(id) {
+  const d = drivers.find(x => x.id === id);
+  if (!d) return;
+  const driverAbs = absences.filter(a => a.driver_id === id).sort((a,b) => b.date_from.localeCompare(a.date_from));
+  const status = getDriverStatus(d);
+  const expDate = new Date(d.exp_permis);
+  const daysToExp = Math.round((expDate - new Date()) / 86400000);
+  const totalAbsDays = getDriverTotalAbsDays(id);
+  const yearsService = d.date_embauche ? Math.floor((new Date() - new Date(d.date_embauche)) / (86400000 * 365)) : '—';
+  // Performance score (simple formula)
+  const perfScore = Math.min(100, Math.round((d.voyages_total / 200) * 100));
+  const fiabilite = Math.max(0, 100 - (driverAbs.length * 8));
+  const anciennete = Math.min(100, (typeof yearsService === 'number' ? yearsService : 0) * 15);
+
+  document.getElementById('drv-detail-title').textContent = `👨‍✈️ ${d.nom}`;
+  document.getElementById('drv-detail-body').innerHTML = `
+    <!-- Header -->
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem;padding:1rem;background:#f9fafb;border-radius:12px">
+      <div style="width:56px;height:56px;border-radius:50%;background:${status==='actif'?'#dcfce7':'#fee2e2'};display:flex;align-items:center;justify-content:center;font-size:1.8rem">${status==='actif'?'✅':status==='maladie'?'🤒':status==='conge'?'🏖️':'🚫'}</div>
+      <div style="flex:1">
+        <div style="font-size:1.1rem;font-weight:800;color:var(--dark)">${d.nom}</div>
+        <div style="font-size:.78rem;color:var(--gray);margin-top:.15rem">CIN: ${d.cin} &nbsp;·&nbsp; ${d.phone} &nbsp;·&nbsp; ${d.email||'—'}</div>
+        <div style="display:flex;gap:.4rem;margin-top:.4rem;flex-wrap:wrap">
+          <span class="badge ${status==='actif'?'b-ok':status==='conge'?'b-warn':'b-err'}">${motifIcons[status]||'✅'} ${statusLabels[status]||status}</span>
+          <span class="badge b-gray">🚌 ${d.bus}</span>
+          <span class="badge b-info">⏱ ${yearsService} ans d'ancienneté</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="edit-drv-tabs">
+      <button class="etab active" onclick="switchDetailTab(this,'tab-info')">📋 Informations</button>
+      <button class="etab" onclick="switchDetailTab(this,'tab-perf')">📊 Performance</button>
+      <button class="etab" onclick="switchDetailTab(this,'tab-abs')">📅 Absences (${driverAbs.length})</button>
+    </div>
+
+    <!-- Tab: Info -->
+    <div id="tab-info" class="etab-panel active">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
+        <div style="background:#f9fafb;border-radius:8px;padding:.7rem"><div style="font-size:.68rem;color:var(--gray)">N° Permis</div><div style="font-weight:700;font-family:monospace">${d.permis}</div></div>
+        <div style="background:${daysToExp<60?'#fee2e2':'#f9fafb'};border-radius:8px;padding:.7rem"><div style="font-size:.68rem;color:var(--gray)">Expiration permis</div><div style="font-weight:700;color:${daysToExp<60?'#dc2626':'inherit'}">${fmtDate(d.exp_permis)} ${daysToExp<60?'⚠️':''} ${daysToExp>0?`(${daysToExp}j)`:''}</div></div>
+        <div style="background:#f9fafb;border-radius:8px;padding:.7rem"><div style="font-size:.68rem;color:var(--gray)">Bus assigné</div><div style="font-weight:700">${d.bus}</div></div>
+        <div style="background:#f9fafb;border-radius:8px;padding:.7rem"><div style="font-size:.68rem;color:var(--gray)">Date d'embauche</div><div style="font-weight:700">${fmtDate(d.date_embauche)||'—'}</div></div>
+        <div style="background:#f9fafb;border-radius:8px;padding:.7rem;grid-column:1/-1"><div style="font-size:.68rem;color:var(--gray)">Adresse</div><div style="font-weight:600;font-size:.82rem">${d.adresse||'—'}</div></div>
+        ${d.note?`<div style="background:#fef3c7;border-radius:8px;padding:.7rem;grid-column:1/-1"><div style="font-size:.68rem;color:#92400e">Note interne</div><div style="font-weight:600;font-size:.82rem;color:#92400e">${d.note}</div></div>`:''}
+      </div>
+    </div>
+
+    <!-- Tab: Performance -->
+    <div id="tab-perf" class="etab-panel">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem;margin-bottom:1.2rem">
+        <div style="text-align:center;background:#f9fafb;border-radius:10px;padding:1rem">
+          <div style="font-size:1.8rem;font-weight:900;color:var(--dark)">${d.voyages_total}</div>
+          <div style="font-size:.72rem;color:var(--gray)">Total voyages</div>
+        </div>
+        <div style="text-align:center;background:${driverAbs.length>4?'#fee2e2':'#f9fafb'};border-radius:10px;padding:1rem">
+          <div style="font-size:1.8rem;font-weight:900;color:${driverAbs.length>4?'#dc2626':'var(--dark)'}">${driverAbs.length}</div>
+          <div style="font-size:.72rem;color:var(--gray)">Absences totales</div>
+        </div>
+        <div style="text-align:center;background:#f9fafb;border-radius:10px;padding:1rem">
+          <div style="font-size:1.8rem;font-weight:900;color:var(--dark)">${totalAbsDays}</div>
+          <div style="font-size:.72rem;color:var(--gray)">Jours d'absence</div>
+        </div>
+      </div>
+      <div class="perf-bar-wrap">
+        <div class="perf-bar-label"><span>Activité voyages</span><span style="color:${perfScore>60?'#16a34a':'#d97706'}">${perfScore}%</span></div>
+        <div class="perf-bar"><div class="perf-fill" style="width:${perfScore}%;background:${perfScore>60?'#16a34a':'#d97706'}"></div></div>
+      </div>
+      <div class="perf-bar-wrap">
+        <div class="perf-bar-label"><span>Fiabilité (absences)</span><span style="color:${fiabilite>70?'#16a34a':'#dc2626'}">${fiabilite}%</span></div>
+        <div class="perf-bar"><div class="perf-fill" style="width:${fiabilite}%;background:${fiabilite>70?'#16a34a':'#dc2626'}"></div></div>
+      </div>
+      <div class="perf-bar-wrap">
+        <div class="perf-bar-label"><span>Ancienneté</span><span style="color:#3b82f6">${anciennete}%</span></div>
+        <div class="perf-bar"><div class="perf-fill" style="width:${anciennete}%;background:#3b82f6"></div></div>
+      </div>
+    </div>
+
+    <!-- Tab: Absences -->
+    <div id="tab-abs" class="etab-panel">
+      ${driverAbs.length === 0
+        ? '<p style="font-size:.82rem;color:var(--gray);text-align:center;padding:1.5rem">✅ Aucune absence enregistrée.</p>'
+        : driverAbs.map(a => {
+            const days = daysBetween(a.date_from, a.date_to);
+            const repl = a.remplacant_id ? drivers.find(dr => dr.id === a.remplacant_id) : null;
+            const today = new Date().toISOString().split('T')[0];
+            const isActive = a.date_from <= today && a.date_to >= today;
+            return `<div style="background:${motifColors[a.motif]||'#f9fafb'};border-radius:9px;padding:.8rem;margin-bottom:.5rem;border-left:3px solid ${motifTextColors[a.motif]||'#6b7280'}">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-weight:700;font-size:.85rem">${motifIcons[a.motif]||'🚫'} ${a.motif} ${isActive?'<span style="font-size:.7rem;color:var(--err)">● En cours</span>':''}</span>
+                <div style="display:flex;align-items:center;gap:.5rem">
+                  <span style="font-size:.72rem;color:var(--gray)">${fmtDate(a.date_from)} → ${fmtDate(a.date_to)}</span>
+                  <button class="btn btn-sm btn-ol" onclick="deleteAbsence(${a.id})" style="padding:.18rem .45rem;font-size:.7rem">✕</button>
+                </div>
+              </div>
+              <div style="font-size:.78rem;margin-top:.3rem;color:var(--gray)">
+                ${days} jour${days>1?'s':''} &nbsp;|&nbsp;
+                ${repl?`Remplaçant: <b>${repl.nom}</b>`:'<span style="color:#dc2626">Aucun remplaçant</span>'}
+                ${a.note?` &nbsp;|&nbsp; ${a.note}`:''}
+              </div>
+            </div>`;
+          }).join('')}
+    </div>
+
+    <div style="display:flex;gap:.6rem;margin-top:1.2rem;justify-content:space-between;align-items:center">
+      <button class="btn btn-ol btn-sm" onclick="openEditDriver(${d.id});closeModal('drv-detail-modal')">✏️ Modifier la fiche</button>
+      <button class="btn btn-ol" onclick="closeModal('drv-detail-modal')">Fermer</button>
+    </div>`;
+
+  document.getElementById('drv-detail-modal').classList.add('open');
+}
+
+function switchDetailTab(btn, tabId) {
+  btn.closest('.modal-body').querySelectorAll('.etab').forEach(t => t.classList.remove('active'));
+  btn.closest('.modal-body').querySelectorAll('.etab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+/* ══════════════════════════════════════════════════════
+   CHAUFFEURS — ADD
+══════════════════════════════════════════════════════ */
+function openAddDriver() { document.getElementById('add-drv-modal').classList.add('open'); }
+
+function addDriver() {
+  const name   = document.getElementById('nd-name').value.trim();
+  const cin    = document.getElementById('nd-cin').value.trim();
+  const phone  = document.getElementById('nd-phone').value.trim();
+  const permis = document.getElementById('nd-permis').value.trim();
+  const exp    = document.getElementById('nd-exp').value;
+  const bus    = document.getElementById('nd-bus').value.trim();
+  const email  = document.getElementById('nd-email').value.trim();
+  const hire   = document.getElementById('nd-hire').value;
+  const addr   = document.getElementById('nd-addr').value.trim();
+  const note   = document.getElementById('nd-note').value.trim();
+  if (!name||!cin||!phone||!permis) { toast('Remplissez les champs obligatoires *','err'); return; }
+  // check duplicate CIN
+  if (drivers.find(d => d.cin === cin)) { toast('Un chauffeur avec ce CIN existe déjà','err'); return; }
+  drivers.push({id:drvIdCounter++, nom:name, cin, phone, email, permis, exp_permis:exp||'', bus:bus||'—', adresse:addr, date_embauche:hire, status:'actif', voyages_total:0, note});
+  closeModal('add-drv-modal');
+  ['nd-name','nd-cin','nd-phone','nd-permis','nd-bus','nd-addr','nd-email','nd-note'].forEach(i => document.getElementById(i).value='');
+  document.getElementById('nd-exp').value='';
+  document.getElementById('nd-hire').value='';
+  updateDriverStats(); applyDriverFilter(); populateDriverSelects();
+  toast('Chauffeur ajouté ✅');
+}
+
+/* ══════════════════════════════════════════════════════
+   CHAUFFEURS — EDIT
+══════════════════════════════════════════════════════ */
+function openEditDriver(id) {
+  const d = drivers.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('edit-drv-id').value    = id;
+  document.getElementById('edit-drv-title').textContent = `✏️ Modifier — ${d.nom}`;
+  document.getElementById('edit-name').value        = d.nom;
+  document.getElementById('edit-cin').value         = d.cin;
+  document.getElementById('edit-phone').value       = d.phone;
+  document.getElementById('edit-permis').value      = d.permis;
+  document.getElementById('edit-exp').value         = d.exp_permis||'';
+  document.getElementById('edit-bus').value         = d.bus;
+  document.getElementById('edit-email').value       = d.email||'';
+  document.getElementById('edit-hire').value        = d.date_embauche||'';
+  document.getElementById('edit-addr').value        = d.adresse||'';
+  document.getElementById('edit-note-field').value  = d.note||'';
+  document.getElementById('edit-drv-modal').classList.add('open');
+}
+
+function saveEditDriver() {
+  const id = parseInt(document.getElementById('edit-drv-id').value);
+  const d  = drivers.find(x => x.id === id);
+  if (!d) return;
+  const name   = document.getElementById('edit-name').value.trim();
+  const cin    = document.getElementById('edit-cin').value.trim();
+  const phone  = document.getElementById('edit-phone').value.trim();
+  const permis = document.getElementById('edit-permis').value.trim();
+  if (!name||!cin||!phone||!permis) { toast('Remplissez les champs obligatoires *','err'); return; }
+  // check duplicate CIN (excluding self)
+  if (drivers.find(x => x.cin === cin && x.id !== id)) { toast('Ce CIN est déjà utilisé par un autre chauffeur','err'); return; }
+  d.nom          = name;
+  d.cin          = cin;
+  d.phone        = phone;
+  d.permis       = permis;
+  d.exp_permis   = document.getElementById('edit-exp').value;
+  d.bus          = document.getElementById('edit-bus').value.trim() || '—';
+  d.email        = document.getElementById('edit-email').value.trim();
+  d.date_embauche= document.getElementById('edit-hire').value;
+  d.adresse      = document.getElementById('edit-addr').value.trim();
+  d.note         = document.getElementById('edit-note-field').value.trim();
+  closeModal('edit-drv-modal');
+  updateDriverStats(); applyDriverFilter(); populateDriverSelects();
+  toast(`Fiche de ${d.nom} mise à jour ✅`);
+}
+
+/* ══════════════════════════════════════════════════════
+   CHAUFFEURS — DELETE
+══════════════════════════════════════════════════════ */
+function confirmDeleteDriver(id) {
+  const d = drivers.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('del-drv-msg').innerHTML =
+    `Êtes-vous sûr de vouloir supprimer le chauffeur <b>${d.nom}</b> ?<br><br>
+     <span style="font-size:.8rem;color:var(--err)">⚠️ Toutes ses absences enregistrées seront également supprimées. Cette action est irréversible.</span>`;
+  document.getElementById('del-drv-confirm').onclick = () => deleteDriver(id);
+  document.getElementById('del-drv-modal').classList.add('open');
+}
+
+function deleteDriver(id) {
+  const d = drivers.find(x => x.id === id);
+  drivers = drivers.filter(x => x.id !== id);
+  absences = absences.filter(a => a.driver_id !== id);
+  closeModal('del-drv-modal');
+  updateDriverStats(); applyDriverFilter(); loadAbsences(); populateDriverSelects(); checkTodayAbsences();
+  toast(`${d?.nom||'Chauffeur'} supprimé`, 'warn');
+}
+
+/* ══════════════════════════════════════════════════════
+   CHAUFFEURS — ABSENCES
+══════════════════════════════════════════════════════ */
+function populateDriverSelects() {
+  const selAbs  = document.getElementById('abs-drv');
+  const selRepl = document.getElementById('abs-replace');
+  selAbs.innerHTML  = drivers.map(d => `<option value="${d.id}">${d.nom}</option>`).join('');
+  selRepl.innerHTML = '<option value="">-- Pas de remplaçant --</option>' +
+    drivers.map(d => `<option value="${d.id}">${d.nom}</option>`).join('');
+}
+
+function signalAbsence() {
+  const drvId  = parseInt(document.getElementById('abs-drv').value);
+  const motif  = document.getElementById('abs-motif').value;
+  const from   = document.getElementById('abs-from').value;
+  const to     = document.getElementById('abs-to').value;
+  const replId = parseInt(document.getElementById('abs-replace').value) || null;
+  const note   = document.getElementById('abs-note').value.trim();
+  if (!drvId||!from||!to) { toast('Veuillez remplir chauffeur et dates','err'); return; }
+  if (to < from)          { toast('La date de fin doit être après le début','err'); return; }
+  if (replId === drvId)   { toast('Le remplaçant ne peut pas être le même chauffeur','err'); return; }
+  absences.push({id:absIdCounter++, driver_id:drvId, motif, date_from:from, date_to:to, remplacant_id:replId, note, reported_at:new Date().toISOString()});
+  const drv = drivers.find(d => d.id === drvId);
+  toast(`Absence de ${drv?.nom||''} enregistrée ✅`);
+  document.getElementById('abs-from').value = new Date().toISOString().split('T')[0];
+  document.getElementById('abs-to').value   = new Date().toISOString().split('T')[0];
+  document.getElementById('abs-note').value = '';
+  updateDriverStats(); applyDriverFilter(); loadAbsences(); checkTodayAbsences();
+}
+
+function loadAbsences() {
+  const timeline = document.getElementById('abs-timeline');
+  const sorted = [...absences].sort((a,b) => b.date_from.localeCompare(a.date_from));
+  if (!sorted.length) {
+    timeline.innerHTML = '<p style="font-size:.8rem;color:var(--gray);padding:.5rem 0">Aucune absence enregistrée.</p>';
+    return;
+  }
+  timeline.innerHTML = sorted.map(a => {
+    const drv  = drivers.find(d => d.id === a.driver_id);
+    const repl = a.remplacant_id ? drivers.find(d => d.id === a.remplacant_id) : null;
+    const days = daysBetween(a.date_from, a.date_to);
+    const today = new Date().toISOString().split('T')[0];
+    const isActive = a.date_from <= today && a.date_to >= today;
+    return `<div class="abs-item" style="background:${isActive?motifColors[a.motif]||'#f9fafb':'white'};border-color:${isActive?motifTextColors[a.motif]||'var(--lgray)':'var(--lgray)'}">
+      <div class="abs-dot" style="background:${motifColors[a.motif]||'#f9fafb'};color:${motifTextColors[a.motif]||'#374151'}">${motifIcons[a.motif]||'🚫'}</div>
+      <div class="abs-info">
+        <div class="abs-name">${drv?.nom||'?'} ${isActive?'<span style="font-size:.7rem;color:var(--err)">● En cours</span>':''}</div>
+        <div class="abs-reason">${a.motif} ${a.note?'— '+a.note:''}</div>
+        <div class="abs-dates">📅 ${fmtDate(a.date_from)} → ${fmtDate(a.date_to)} &nbsp;|&nbsp; ${days} jour${days>1?'s':''}</div>
+        ${repl?`<div style="font-size:.75rem;color:var(--ok);margin-top:.2rem">✅ Remplacé par: ${repl.nom}</div>`:'<div style="font-size:.75rem;color:#dc2626;margin-top:.2rem">⚠️ Aucun remplaçant assigné</div>'}
+        <span class="abs-dur" style="background:${motifColors[a.motif]||'#f9fafb'};color:${motifTextColors[a.motif]||'#374151'}">${days} j.</span>
+      </div>
+      <button class="btn btn-sm btn-ol" onclick="deleteAbsence(${a.id})" title="Supprimer">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteAbsence(id) {
+  if (!confirm('Supprimer cette absence ?')) return;
+  absences = absences.filter(a => a.id !== id);
+  updateDriverStats(); applyDriverFilter(); loadAbsences(); checkTodayAbsences();
+  toast('Absence supprimée');
+}
+</script>
+</body>
+</html>

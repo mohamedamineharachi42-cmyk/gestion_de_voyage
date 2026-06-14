@@ -1,0 +1,16 @@
+{
+  "name": "transport-srt-frontend",
+  "version": "1.0.0",
+  "description": "Site de réservation de voyages - Société Régionale de Transport",
+  "main": "index.js",
+  "scripts": {
+    "start": "live-server public --port=3000",
+    "dev": "live-server public --port=3000 --watch"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  },
+  "keywords": ["transport", "reservation", "tunisia"],
+  "author": "",
+  "license": "ISC"
+}

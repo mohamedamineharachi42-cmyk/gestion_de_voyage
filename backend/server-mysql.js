@@ -83,6 +83,114 @@ app.get('/api/voyages/prochains', (req, res) => {
     });
 });
 
+// ========== CRUD VOYAGES (Admin) ==========
+
+// Ajouter un voyage (POST)
+app.post('/api/admin/voyages', (req, res) => {
+    const { ville_depart, ville_arrivee, date_voyage, heure_depart, heure_arrivee, chauffeur_nom, bus_immat, prix, capacite } = req.body;
+    
+    // Validation des champs obligatoires
+    if (!ville_depart || !ville_arrivee || !date_voyage || !heure_depart || !prix || !capacite) {
+        return res.status(400).json({ error: 'Tous les champs obligatoires doivent être remplis' });
+    }
+    
+    const query = `
+        INSERT INTO voyages (ville_depart, ville_arrivee, date_voyage, heure_depart, heure_arrivee, chauffeur_nom, bus_immat, prix, capacite, places_reservees) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+    
+    db.query(query, [ville_depart, ville_arrivee, date_voyage, heure_depart, heure_arrivee, chauffeur_nom || '', bus_immat || '', prix, capacite, '[]'], (err, result) => {
+        if (err) {
+            console.error('Erreur ajout voyage:', err);
+            return res.status(500).json({ error: err.message });
+        }
+        res.json({ 
+            success: true, 
+            message: 'Voyage ajouté avec succès',
+            id: result.insertId 
+        });
+    });
+});
+
+// Modifier un voyage (PUT)
+app.put('/api/admin/voyages/:id', (req, res) => {
+    const { id } = req.params;
+    const { ville_depart, ville_arrivee, date_voyage, heure_depart, heure_arrivee, chauffeur_nom, bus_immat, prix, capacite, statut } = req.body;
+    
+    const query = `
+        UPDATE voyages 
+        SET ville_depart = ?, 
+            ville_arrivee = ?, 
+            date_voyage = ?, 
+            heure_depart = ?, 
+            heure_arrivee = ?, 
+            chauffeur_nom = ?, 
+            bus_immat = ?, 
+            prix = ?, 
+            capacite = ?,
+            statut = ?
+        WHERE id = ?
+    `;
+    
+    db.query(query, [ville_depart, ville_arrivee, date_voyage, heure_depart, heure_arrivee, chauffeur_nom, bus_immat, prix, capacite, statut || 'programme', id], (err, result) => {
+        if (err) {
+            console.error('Erreur modification voyage:', err);
+            return res.status(500).json({ error: err.message });
+        }
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ error: 'Voyage non trouvé' });
+        }
+        res.json({ 
+            success: true, 
+            message: 'Voyage modifié avec succès' 
+        });
+    });
+});
+
+// Supprimer un voyage (DELETE)
+app.delete('/api/admin/voyages/:id', (req, res) => {
+    const { id } = req.params;
+    
+    // Vérifier si le voyage existe
+    db.query('SELECT id FROM voyages WHERE id = ?', [id], (err, results) => {
+        if (err) {
+            console.error('Erreur vérification voyage:', err);
+            return res.status(500).json({ error: err.message });
+        }
+        if (results.length === 0) {
+            return res.status(404).json({ error: 'Voyage non trouvé' });
+        }
+        
+        // Supprimer le voyage
+        db.query('DELETE FROM voyages WHERE id = ?', [id], (err, result) => {
+            if (err) {
+                console.error('Erreur suppression voyage:', err);
+                return res.status(500).json({ error: err.message });
+            }
+            res.json({ 
+                success: true, 
+                message: 'Voyage supprimé avec succès' 
+            });
+        });
+    });
+});
+
+// Récupérer un voyage spécifique (GET by ID)
+app.get('/api/admin/voyages/:id', (req, res) => {
+    const { id } = req.params;
+    
+    db.query('SELECT * FROM voyages WHERE id = ?', [id], (err, results) => {
+        if (err) {
+            console.error('Erreur récupération voyage:', err);
+            return res.status(500).json({ error: err.message });
+        }
+        if (results.length === 0) {
+            return res.status(404).json({ error: 'Voyage non trouvé' });
+        }
+        res.json(results[0]);
+    });
+});
+
 // Récupérer tous les chauffeurs
 app.get('/api/chauffeurs', (req, res) => {
     db.query('SELECT * FROM chauffeurs', (err, results) => {
@@ -153,6 +261,7 @@ app.get('/api/admin/reservations', (req, res) => {
         res.json(results);
     });
 });
+
 // ========== ROUTES STRIPE (PAIEMENT) ==========
 
 // Créer une session de paiement
@@ -164,13 +273,13 @@ app.post('/api/create-payment', async (req, res) => {
             payment_method_types: ['card'],
             line_items: [{
                 price_data: {
-                    currency: 'eur',  // ou 'usd' - Stripe ne supporte pas TND directement
+                    currency: 'eur',
                     product_data: {
                         name: `SRT Tozeur - ${ville_depart} → ${ville_arrivee}`,
                         description: `Date: ${date_voyage} à ${heure_depart} | Places: ${places.join(', ')}`,
                         images: ['https://upload.wikimedia.org/wikipedia/commons/c/ce/Flag_of_Tunisia.svg'],
                     },
-                    unit_amount: Math.round(amount * 100), // Convertir en centimes
+                    unit_amount: Math.round(amount * 100),
                 },
                 quantity: 1,
             }],
@@ -216,7 +325,6 @@ app.post('/api/stripe-webhook', express.raw({type: 'application/json'}), async (
         const numeroTicket = 'TKT-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
         const total = session.amount_total / 100;
         
-        // Sauvegarder la réservation
         db.query(
             `INSERT INTO reservations (numero_ticket, voyage_id, nom_passager, prenom_passager, cin_passager, telephone, email, places, total, mode_paiement, date_reservation, statut) 
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -230,7 +338,6 @@ app.post('/api/stripe-webhook', express.raw({type: 'application/json'}), async (
             }
         );
         
-        // Mettre à jour les places du voyage
         db.query(`SELECT places_reservees FROM voyages WHERE id = ?`, [voyage_id], (err, rows) => {
             if (!err && rows.length > 0) {
                 let reserved = [];
@@ -248,6 +355,7 @@ app.post('/api/stripe-webhook', express.raw({type: 'application/json'}), async (
     
     res.json({received: true});
 });
+
 // ============ DÉMARRAGE ============
 const PORT = 5000;
 app.listen(PORT, () => {
@@ -260,5 +368,8 @@ app.listen(PORT, () => {
     console.log(`   GET  http://localhost:${PORT}/api/bus`);
     console.log(`   POST http://localhost:${PORT}/api/reservations`);
     console.log(`   POST http://localhost:${PORT}/api/admin/login`);
+    console.log(`   POST http://localhost:${PORT}/api/admin/voyages`);
+    console.log(`   PUT  http://localhost:${PORT}/api/admin/voyages/:id`);
+    console.log(`   DELETE http://localhost:${PORT}/api/admin/voyages/:id`);
     console.log(`\n🧪 Test: http://localhost:${PORT}/api/health\n`);
 });
